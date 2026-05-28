@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dragon's Vigil — Egg Guardian</title>
+  <style>
+/* ═══════════════════════════════════════════════
+   DRAGON'S VIGIL — STYLE.CSS
+   Fantasy dark aesthetic with ember/gold palette
+═══════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+/* ─── CSS Variables ─── */
+:root {
+  --gold:    #e8a020;
+  --ember:   #ff4d00;
+  --blue-fire: #4af;
+  --blue-glow: #0af;
+  --hp-green: #3ddc3d;
+  --hp-red:  #e03030;
+  --dark-bg: #0a0810;
+  --panel-bg: rgba(10,6,20,0.92);
+  --border:  rgba(232,160,32,0.4);
+  --text:    #f5e8c0;
+  --muted:   #8878a0;
+  --sky-day: #1a3a6e;
+  --sky-night: #040210;
+  --ground:  #2a1a0e;
+  --ground-dark: #0d0808;
+}
+
+/* ─── Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--dark-bg); }
+body { font-family: 'Crimson Text', serif; color: var(--text); }
+
+/* ─── Screens ─── */
+.screen {
+  position: fixed; inset: 0;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 10;
+}
+.screen.active { display: flex; }
+
+/* ─── Menu Background ─── */
+.menu-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--sky-day) 0%, #2a1848 60%, #0a0810 100%);
+  overflow: hidden;
+  transition: background 2s;
+}
+.menu-bg.dark {
+  background: linear-gradient(180deg, #02010a 0%, #110820 60%, #0a0810 100%);
+}
+
+.menu-mountains {
+  position: absolute; bottom: 80px; left: 0; right: 0; height: 180px;
+  background:
+    radial-gradient(ellipse 200px 200px at 15% 100%, #1a0e3a 49%, transparent 50%),
+    radial-gradient(ellipse 280px 260px at 35% 100%, #140c30 49%, transparent 50%),
+    radial-gradient(ellipse 220px 200px at 55% 100%, #1a0e3a 49%, transparent 50%),
+    radial-gradient(ellipse 300px 280px at 72% 100%, #14102c 49%, transparent 50%),
+    radial-gradient(ellipse 200px 180px at 88% 100%, #1a0e3a 49%, transparent 50%);
+}
+.menu-mountains.dark {
+  background:
+    radial-gradient(ellipse 200px 200px at 15% 100%, #0a0518 49%, transparent 50%),
+    radial-gradient(ellipse 280px 260px at 35% 100%, #070310 49%, transparent 50%),
+    radial-gradient(ellipse 220px 200px at 55% 100%, #0a0518 49%, transparent 50%),
+    radial-gradient(ellipse 300px 280px at 72% 100%, #060210 49%, transparent 50%),
+    radial-gradient(ellipse 200px 180px at 88% 100%, #0a0518 49%, transparent 50%);
+}
+
+.menu-ground {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 84px;
+  background: linear-gradient(180deg, #2a1a0e 0%, #1a0e06 100%);
+}
+.menu-ground.dark {
+  background: linear-gradient(180deg, #0d0808 0%, #06040a 100%);
+}
+
+/* ─── Stars ─── */
+.star-layer {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,240,0.8), transparent),
+    radial-gradient(1px 1px at 25% 8%, rgba(255,255,240,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 40% 15%, rgba(255,255,240,0.9), transparent),
+    radial-gradient(1px 1px at 55% 5%, rgba(255,255,240,0.7), transparent),
+    radial-gradient(2px 2px at 70% 18%, rgba(255,255,240,0.5), transparent),
+    radial-gradient(1px 1px at 85% 10%, rgba(255,255,240,0.8), transparent),
+    radial-gradient(1px 1px at 92% 25%, rgba(255,255,240,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 5% 35%, rgba(255,255,240,0.7), transparent),
+    radial-gradient(1px 1px at 60% 30%, rgba(255,255,240,0.5), transparent),
+    radial-gradient(1px 1px at 78% 3%, rgba(255,255,240,0.9), transparent);
+}
+.star-layer.layer2 {
+  background-image:
+    radial-gradient(1px 1px at 18% 12%, rgba(200,220,255,0.6), transparent),
+    radial-gradient(1px 1px at 33% 22%, rgba(200,220,255,0.5), transparent),
+    radial-gradient(1px 1px at 47% 7%, rgba(200,220,255,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 62% 14%, rgba(200,220,255,0.8), transparent),
+    radial-gradient(1px 1px at 76% 28%, rgba(200,220,255,0.4), transparent),
+    radial-gradient(1px 1px at 90% 6%, rgba(200,220,255,0.6), transparent);
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+@keyframes twinkle { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+/* ─── Menu Content ─── */
+.menu-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 28px;
+  text-align: center;
+}
+
+.title-dragon {
+  font-size: 72px;
+  filter: drop-shadow(0 0 20px rgba(255,100,0,0.8)) drop-shadow(0 0 40px rgba(255,80,0,0.4));
+  animation: dragonFloat 3s ease-in-out infinite;
+}
+@keyframes dragonFloat {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-12px) rotate(3deg); }
+}
+
+.game-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(42px, 7vw, 80px);
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 30px rgba(232,160,32,0.6), 0 0 60px rgba(255,80,0,0.3);
+  line-height: 1;
+}
+
+.game-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(14px, 2vw, 20px);
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.menu-buttons {
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+}
+
+.menu-hint {
+  font-style: italic; color: var(--muted);
+  font-size: 14px; max-width: 360px;
+}
+
+/* ─── Buttons ─── */
+.btn {
+  font-family: 'Cinzel', serif;
+  font-size: 16px; font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 14px 40px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  min-width: 220px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #c07010, #e8a020);
+  color: #0a0608;
+  border-color: #e8a020;
+  box-shadow: 0 0 20px rgba(232,160,32,0.3);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #e8a020, #ffcc40);
+  box-shadow: 0 0 30px rgba(232,160,32,0.6);
+  transform: translateY(-2px);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover {
+  background: rgba(232,160,32,0.1);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.btn-glow {
+  background: linear-gradient(135deg, #1060c0, #20a0ff);
+  color: #fff;
+  border-color: var(--blue-fire);
+  box-shadow: 0 0 20px rgba(0,160,255,0.4);
+  font-family: 'Cinzel', serif;
+  font-size: 16px; font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 14px 40px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  min-width: 220px;
+}
+.btn-glow:hover {
+  background: linear-gradient(135deg, #20a0ff, #40d0ff);
+  box-shadow: 0 0 40px rgba(0,200,255,0.7);
+  transform: translateY(-2px);
+}
+
+/* ─── How To Play ─── */
+.howto-panel {
+  position: relative; z-index: 2;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 600px; width: 90%;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.howto-panel h2 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold); text-align: center;
+  font-size: 28px;
+}
+.howto-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.howto-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px;
+}
+.key {
+  background: rgba(232,160,32,0.15);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--gold);
+  white-space: nowrap;
+  min-width: 60px; text-align: center;
+}
+.howto-desc {
+  font-style: italic; color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ─── Game Canvas ─── */
+#game-screen { background: #000; }
+#game-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  cursor: crosshair;
+}
+
+/* ─── HUD ─── */
+#hud {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+#hud-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 70px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+  display: flex; align-items: center;
+  padding: 0 20px;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.hud-label {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+#player-health-block {
+  display: flex; flex-direction: column; min-width: 180px;
+}
+.health-bar-wrap {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 3px; height: 10px; overflow: hidden;
+}
+.health-bar {
+  height: 100%; width: 100%;
+  transition: width 0.3s;
+  border-radius: 3px;
+}
+.dragon-bar { background: linear-gradient(90deg, #e03030, #ff6040); }
+#player-hp-text { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+#hud-center-info {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+#wave-display {
+  font-family: 'Cinzel', serif;
+  font-size: 11px; color: var(--muted);
+  letter-spacing: 0.15em;
+}
+#wave-num { color: var(--gold); font-weight: 700; }
+#timer-display {
+  font-family: 'Cinzel', serif;
+  font-size: 22px; color: var(--text);
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(232,160,32,0.4);
+}
+#frenzy-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 11px; color: #ff4400;
+  animation: frenzyPulse 0.8s ease-in-out infinite alternate;
+  letter-spacing: 0.1em;
+}
+@keyframes frenzyPulse {
+  0%  { opacity: 0.7; text-shadow: 0 0 8px #f40; }
+  100%{ opacity: 1;   text-shadow: 0 0 18px #f80, 0 0 30px #f40; }
+}
+
+#egg-block { display: flex; flex-direction: column; align-items: flex-end; }
+#egg-indicators { display: flex; gap: 10px; }
+.egg-indicator {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 20px;
+  filter: drop-shadow(0 0 5px rgba(255,200,100,0.5));
+  transition: all 0.3s;
+}
+.egg-indicator.destroyed { filter: grayscale(1) opacity(0.3); font-size: 16px; }
+.egg-indicator.hatched   { filter: drop-shadow(0 0 8px gold); }
+.egg-hp-bar {
+  width: 28px; height: 5px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 2px; overflow: hidden;
+}
+.egg-hp-fill {
+  height: 100%; width: 100%;
+  background: linear-gradient(90deg, #ff8020, #ffd040);
+  transition: width 0.2s;
+  border-radius: 2px;
+}
+
+/* ─── Ability Bar ─── */
+#ability-bar {
+  position: absolute; bottom: 20px;
+  left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  pointer-events: all;
+}
+
+.ability-slot {
+  position: relative;
+  width: 64px; height: 64px;
+  background: rgba(20,10,30,0.9);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.ability-slot.active-slot { border-color: var(--gold); box-shadow: 0 0 12px rgba(232,160,32,0.4); }
+.ability-slot.on-cooldown { border-color: rgba(255,255,255,0.1); }
+.ability-slot.locked { opacity: 0.4; }
+.ability-slot.unlocked { animation: slotUnlock 0.5s ease; }
+@keyframes slotUnlock {
+  0%   { transform: scale(1.3); box-shadow: 0 0 30px gold; }
+  100% { transform: scale(1); }
+}
+
+.ability-icon { font-size: 22px; line-height: 1; }
+.ability-name { font-family: 'Cinzel', serif; font-size: 7px; color: var(--muted); text-align: center; }
+.key-hint {
+  position: absolute; top: 3px; right: 4px;
+  font-family: 'Cinzel', serif; font-size: 9px; color: var(--gold);
+}
+.lock-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  background: rgba(0,0,0,0.5);
+}
+
+.cooldown-overlay {
+  position: absolute; inset: 0;
+  background: conic-gradient(rgba(0,0,0,0.7) var(--pct,0%), transparent var(--pct,0%));
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* ─── Floating Messages ─── */
+#float-messages {
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 30;
+}
+.float-msg {
+  position: absolute;
+  font-family: 'Cinzel', serif;
+  font-size: 16px; font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+  animation: floatUp 1.5s ease-out forwards;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.float-msg.damage  { color: #ff4444; }
+.float-msg.gold    { color: var(--gold); }
+.float-msg.blue    { color: var(--blue-fire); }
+.float-msg.big     { font-size: 22px; }
+@keyframes floatUp {
+  0%   { opacity: 1;   transform: translateY(0) scale(1); }
+  60%  { opacity: 0.9; transform: translateY(-40px) scale(1.1); }
+  100% { opacity: 0;   transform: translateY(-70px) scale(0.9); }
+}
+
+/* ─── Sky Swoop Overlay ─── */
+#swoop-overlay {
+  position: absolute; inset: 0; pointer-events: none; z-index: 25;
+}
+#swoop-dragon {
+  position: absolute; top: 10%;
+  font-size: 56px;
+  filter: drop-shadow(0 0 20px rgba(255,100,0,0.8));
+  animation: swoopAcross 2s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+#swoop-shadow {
+  position: absolute; bottom: 25%;
+  width: 80px; height: 20px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.4), transparent);
+  animation: shadowSweep 2s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+@keyframes swoopAcross {
+  0%  { left: -80px;  transform: scaleX(1)  translateY(0);   opacity: 1; }
+  40% { left: 45%;    transform: scaleX(1)  translateY(20px); }
+  60% { left: 55%;    transform: scaleX(-1) translateY(20px); }
+  100%{ left: calc(100% + 80px); transform: scaleX(-1) translateY(0); opacity: 0.5; }
+}
+@keyframes shadowSweep {
+  0%  { left: -80px; opacity: 0; transform: scale(0.5); }
+  20% { opacity: 0.8; }
+  40% { left: 45%; transform: scale(1.2); }
+  100%{ left: calc(100% + 80px); opacity: 0; transform: scale(0.5); }
+}
+
+/* ─── Frenzy Overlay ─── */
+#frenzy-overlay {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(60,0,100,0.9) 100%);
+  z-index: 28; pointer-events: none;
+}
+#frenzy-overlay.flash {
+  animation: frenzyFlash 3s ease-out forwards;
+}
+@keyframes frenzyFlash {
+  0%   { opacity: 0; background: rgba(80,0,140,0.9); }
+  20%  { opacity: 1; }
+  50%  { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+
+/* ─── Power Mode HUD ─── */
+#power-mode-hud {
+  position: absolute; top: 80px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  background: rgba(0,80,150,0.3);
+  border: 1px solid var(--blue-fire);
+  border-radius: 8px; padding: 8px 20px;
+  animation: powerPulse 1s ease-in-out infinite alternate;
+}
+#power-mode-hud span {
+  font-family: 'Cinzel', serif;
+  font-size: 12px; color: var(--blue-fire);
+  letter-spacing: 0.2em;
+}
+.power-ring {
+  width: 20px; height: 20px;
+  border: 2px solid var(--blue-fire);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes powerPulse {
+  0%  { box-shadow: 0 0 10px rgba(0,160,255,0.3); }
+  100%{ box-shadow: 0 0 25px rgba(0,160,255,0.7); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#power-timer-bar {
+  width: 120px; height: 4px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 2px; overflow: hidden;
+}
+#power-timer-fill {
+  height: 100%; width: 100%;
+  background: linear-gradient(90deg, var(--blue-fire), var(--blue-glow));
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+/* ─── Pause Menu ─── */
+.overlay-panel {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+  background: rgba(0,0,0,0.75);
+  z-index: 50;
+  backdrop-filter: blur(4px);
+  pointer-events: all;
+}
+.overlay-panel h2 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold); font-size: 36px;
+  letter-spacing: 0.2em;
+  margin-bottom: 16px;
+}
+
+/* ─── Result Screens ─── */
+.result-panel {
+  position: relative; z-index: 2;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 48px 60px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 20px;
+  text-align: center;
+  max-width: 500px; width: 90%;
+}
+.result-panel h2 {
+  font-family: 'Cinzel', serif;
+  font-size: 32px;
+}
+.result-panel.victory h2 { color: var(--gold); }
+.result-panel.defeat  h2 { color: #cc3030; }
+.result-icon { font-size: 64px; }
+.choice-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+#go-stats, #v-stats {
+  font-size: 14px; color: var(--muted);
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+/* ─── Hatch Notification ─── */
+#hatch-notify {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  background: rgba(10,6,20,0.95);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  padding: 24px 40px;
+  animation: hatchAppear 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 40px rgba(232,160,32,0.4);
+  pointer-events: none;
+}
+@keyframes hatchAppear {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+.hatch-content { display: flex; align-items: center; gap: 20px; }
+.hatch-egg { font-size: 48px; animation: bounce 0.5s ease-in-out infinite alternate; }
+@keyframes bounce {
+  0%  { transform: translateY(0); }
+  100%{ transform: translateY(-8px); }
+}
+.hatch-text h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold); font-size: 20px; margin-bottom: 4px;
+}
+.hatch-text p { color: var(--text); font-size: 15px; font-style: italic; }
+
+/* ─── Screen Shake ─── */
+@keyframes shake {
+  0%,100%{ transform: translate(0,0); }
+  10%    { transform: translate(-4px, 3px); }
+  20%    { transform: translate(5px, -3px); }
+  30%    { transform: translate(-3px, 5px); }
+  40%    { transform: translate(4px, -4px); }
+  50%    { transform: translate(-5px, 2px); }
+  60%    { transform: translate(3px, 4px); }
+  70%    { transform: translate(-2px, -5px); }
+  80%    { transform: translate(4px, 2px); }
+  90%    { transform: translate(-3px, -2px); }
+}
+.shaking { animation: shake 0.4s ease; }
+
+/* ─── Utilities ─── */
+.hidden { display: none !important; }
+
+/* ─── Canvas hit flash (applied via JS inline style temp) ─── */
+#game-canvas.hit-flash {
+  filter: brightness(1.8) saturate(1.5);
+}
+
+/* ─── Scrollbar hide ─── */
+::-webkit-scrollbar { display: none; }
+
+/* ─── Responsive ─── */
+@media (max-width: 600px) {
+  .game-title { font-size: 36px; }
+  #hud-top { height: 56px; padding: 0 10px; }
+  #ability-bar { gap: 4px; padding: 6px; }
+  .ability-slot { width: 52px; height: 52px; }
+  .ability-icon { font-size: 18px; }
+}
+
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     MAIN MENU
+═══════════════════════════════════════════ -->
+<div id="main-menu" class="screen active">
+  <div class="menu-bg">
+    <div class="star-layer layer1"></div>
+    <div class="star-layer layer2"></div>
+    <div class="menu-mountains"></div>
+    <div class="menu-ground"></div>
+  </div>
+  <div class="menu-content">
+    <div class="title-block">
+      <div class="title-dragon">🐉</div>
+      <h1 class="game-title">Dragon's Vigil</h1>
+      <p class="game-subtitle">Protect the Sacred Eggs</p>
+    </div>
+    <div class="menu-buttons">
+      <button class="btn btn-primary" id="btn-start">Begin Vigil</button>
+      <button class="btn btn-secondary" id="btn-howto">How to Play</button>
+    </div>
+    <div class="menu-hint">Protect all 3 eggs until they hatch. Grow stronger. Survive.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HOW TO PLAY
+═══════════════════════════════════════════ -->
+<div id="howto-screen" class="screen">
+  <div class="menu-bg">
+    <div class="menu-mountains"></div>
+    <div class="menu-ground"></div>
+  </div>
+  <div class="howto-panel">
+    <h2>How to Play</h2>
+    <div class="howto-grid">
+      <div class="howto-item"><span class="key">A / ←</span> Move Left</div>
+      <div class="howto-item"><span class="key">D / →</span> Move Right</div>
+      <div class="howto-item"><span class="key">Space</span> Dash / Dodge</div>
+      <div class="howto-item"><span class="key">Click</span> Shoot Fireball</div>
+      <div class="howto-item"><span class="key">Q</span> Ability 1 (Sky Swoop)</div>
+      <div class="howto-item"><span class="key">E</span> Ability 2 (Power Mode)</div>
+      <div class="howto-item"><span class="key">R</span> Flamethrower (Late Game)</div>
+      <div class="howto-item"><span class="key">P / Esc</span> Pause</div>
+    </div>
+    <p class="howto-desc">Enemies approach from both sides. Keep the eggs alive — they hatch every 5 minutes and grant you powerful new abilities. If all eggs are destroyed, it's over!</p>
+    <button class="btn btn-secondary" id="btn-back">Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     GAME CANVAS
+═══════════════════════════════════════════ -->
+<div id="game-screen" class="screen">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD overlay -->
+  <div id="hud">
+    <!-- Top bar -->
+    <div id="hud-top">
+      <div id="player-health-block">
+        <div class="hud-label">DRAGON HP</div>
+        <div class="health-bar-wrap">
+          <div id="player-hp-bar" class="health-bar dragon-bar"></div>
+        </div>
+        <span id="player-hp-text">100 / 100</span>
+      </div>
+
+      <div id="hud-center-info">
+        <div id="wave-display">WAVE <span id="wave-num">1</span></div>
+        <div id="timer-display"><span id="game-timer">0:00</span></div>
+        <div id="frenzy-badge" class="hidden">⚡ FRENZY MODE ⚡</div>
+      </div>
+
+      <div id="egg-block">
+        <div class="hud-label">SACRED EGGS</div>
+        <div id="egg-indicators">
+          <div class="egg-indicator" data-egg="0"><span class="egg-emoji">🥚</span><div class="egg-hp-bar"><div class="egg-hp-fill" id="egg-hp-0"></div></div></div>
+          <div class="egg-indicator" data-egg="1"><span class="egg-emoji">🥚</span><div class="egg-hp-bar"><div class="egg-hp-fill" id="egg-hp-1"></div></div></div>
+          <div class="egg-indicator" data-egg="2"><span class="egg-emoji">🥚</span><div class="egg-hp-bar"><div class="egg-hp-fill" id="egg-hp-2"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ability bar -->
+    <div id="ability-bar">
+      <div class="ability-slot" id="slot-basic">
+        <div class="ability-icon">🔥</div>
+        <div class="ability-name">Fireball</div>
+        <div class="cooldown-overlay" id="cd-basic"></div>
+        <div class="key-hint">LMB</div>
+      </div>
+      <div class="ability-slot locked" id="slot-q">
+        <div class="ability-icon">🌊</div>
+        <div class="ability-name">Sky Swoop</div>
+        <div class="cooldown-overlay" id="cd-q"></div>
+        <div class="key-hint">Q</div>
+        <div class="lock-overlay">🔒</div>
+      </div>
+      <div class="ability-slot locked" id="slot-e">
+        <div class="ability-icon">💎</div>
+        <div class="ability-name">Power Mode</div>
+        <div class="cooldown-overlay" id="cd-e"></div>
+        <div class="key-hint">E</div>
+        <div class="lock-overlay">🔒</div>
+      </div>
+      <div class="ability-slot locked" id="slot-r">
+        <div class="ability-icon">🌪️</div>
+        <div class="ability-name">Flamethrower</div>
+        <div class="cooldown-overlay" id="cd-r"></div>
+        <div class="key-hint">R</div>
+        <div class="lock-overlay">🔒</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating messages -->
+  <div id="float-messages"></div>
+
+  <!-- Sky swoop overlay -->
+  <div id="swoop-overlay" class="hidden">
+    <div id="swoop-dragon">🐉</div>
+    <div id="swoop-shadow"></div>
+  </div>
+
+  <!-- Frenzy transition overlay -->
+  <div id="frenzy-overlay" class="hidden"></div>
+
+  <!-- Power mode indicator -->
+  <div id="power-mode-hud" class="hidden">
+    <div class="power-ring"></div>
+    <span>POWER MODE</span>
+    <div id="power-timer-bar"><div id="power-timer-fill"></div></div>
+  </div>
+
+  <!-- Pause menu -->
+  <div id="pause-menu" class="hidden overlay-panel">
+    <h2>PAUSED</h2>
+    <button class="btn btn-primary" id="btn-resume">Resume</button>
+    <button class="btn btn-secondary" id="btn-menu-from-pause">Main Menu</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     GAME OVER
+═══════════════════════════════════════════ -->
+<div id="gameover-screen" class="screen">
+  <div class="menu-bg dark">
+    <div class="menu-mountains dark"></div>
+    <div class="menu-ground dark"></div>
+  </div>
+  <div class="result-panel defeat">
+    <div class="result-icon">💀</div>
+    <h2>The Vigil Has Ended</h2>
+    <p>All sacred eggs were destroyed.</p>
+    <div id="go-stats"></div>
+    <button class="btn btn-primary" id="btn-retry">Try Again</button>
+    <button class="btn btn-secondary" id="btn-go-menu">Main Menu</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     VICTORY / ENDGAME CHOICE
+═══════════════════════════════════════════ -->
+<div id="victory-screen" class="screen">
+  <div class="menu-bg">
+    <div class="star-layer layer1"></div>
+    <div class="star-layer layer2"></div>
+    <div class="menu-mountains"></div>
+    <div class="menu-ground"></div>
+  </div>
+  <div class="result-panel victory">
+    <div class="result-icon">🏆</div>
+    <h2>The Eggs Have Hatched!</h2>
+    <p>You have guarded the sacred eggs through the Long Night.</p>
+    <div id="v-stats"></div>
+    <div class="choice-row">
+      <button class="btn btn-primary" id="btn-victory-end">End Game</button>
+      <button class="btn btn-glow" id="btn-endless">Endless Mode 🔥</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     EGG HATCH NOTIFICATION
+═══════════════════════════════════════════ -->
+<div id="hatch-notify" class="hidden">
+  <div class="hatch-content">
+    <div class="hatch-egg">🐣</div>
+    <div class="hatch-text">
+      <h3 id="hatch-title">An Egg Has Hatched!</h3>
+      <p id="hatch-desc">New ability unlocked!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DRAGON'S VIGIL — script.js
+   Complete game logic: engine, entities, abilities, progression
+═══════════════════════════════════════════════════════════════ */
+
+'use strict';
+
+/* ───────────────────────────────────────────
+   SECTION 1: CONFIGURATION (easy balancing)
+─────────────────────────────────────────── */
+const CONFIG = {
+  // Canvas & world
+  GROUND_Y_RATIO: 0.78,    // Ground level as fraction of canvas height
+
+  // Player
+  PLAYER_SPEED:     260,   // px/s
+  PLAYER_HP:        120,
+  DASH_SPEED:       700,
+  DASH_DURATION:    0.18,  // seconds
+  DASH_COOLDOWN:    2.0,
+  PLAYER_INVULN_AFTER_HIT: 0.5, // seconds of invincibility after hit
+  PLAYER_SIZE:      48,    // logical size for collision
+
+  // Basic fireball
+  FIREBALL_SPEED:   520,
+  FIREBALL_DAMAGE:  18,
+  FIREBALL_COOLDOWN:0.35,
+  FIREBALL_RADIUS:  10,
+
+  // Blue fireball (empowered)
+  BLUE_SPEED:       480,
+  BLUE_DAMAGE:      38,
+  BLUE_RADIUS:      14,
+  BLUE_PIERCE:      2,     // how many enemies it passes through
+
+  // Flamethrower
+  FLAME_DAMAGE_PER_SEC: 90,
+  FLAME_DURATION:   10.0,
+  FLAME_COOLDOWN:   7.0,
+  FLAME_RANGE:      200,   // px from player
+
+  // Ability Q (Sky Swoop)
+  SWOOP_DAMAGE:     18,    // same as normal fireball initially
+  SWOOP_BLUE_DAMAGE:38,    // after frenzy
+  SWOOP_COOLDOWN:   12.0,
+  SWOOP_ANIM_DURATION: 2.0,
+
+  // Ability E (Power Mode)
+  POWER_DURATION:   10.0,
+  POWER_COOLDOWN:   15.0,  // starts AFTER duration ends
+
+  // Egg timings (seconds)
+  EGG_HATCH_TIMES: [300, 600, 900],  // 5, 10, 15 min
+  EGG_HP:          80,
+  ENDGAME_OFFER_TIME: 1200,          // 20 min (15+5)
+
+  // Enemy base stats
+  ENEMY_TYPES: {
+    critter:  { speed: 100, hp: 22,  damage: 8,  size: 22, score: 10, color: '#8040a0', emoji: '🦎' },
+    dragon:   { speed: 65,  hp: 55,  damage: 15, size: 34, score: 25, color: '#c04020', emoji: '🐲' },
+    tank:     { speed: 38,  hp: 130, damage: 22, size: 44, score: 40, color: '#805020', emoji: '🐉' },
+    ranged:   { speed: 55,  hp: 40,  damage: 12, size: 28, score: 30, color: '#4080a0', emoji: '🦅' },
+    flyer:    { speed: 80,  hp: 32,  damage: 10, size: 28, score: 20, color: '#608040', emoji: '🦇' },
+  },
+
+  // Spawn rates (seconds between spawns per side)
+  SPAWN_INTERVAL_BASE:  3.2,
+  SPAWN_INTERVAL_MIN:   0.5,
+  DIFFICULTY_RAMP_EVERY:45,   // seconds, ramp difficulty
+  DIFFICULTY_HP_MULT:   0.18, // +18% hp per ramp
+  DIFFICULTY_SPEED_MULT:0.10, // +10% speed per ramp
+  DIFFICULTY_SPAWN_MULT:0.08, // -8% interval per ramp
+
+  // Endless mode extra ramp (every 2 min)
+  ENDLESS_RAMP_INTERVAL:120,
+  ENDLESS_HP_MULT:       0.25,
+  ENDLESS_SPEED_MULT:    0.15,
+  ENDLESS_SPAWN_MULT:    0.12,
+
+  // Particles
+  PARTICLE_COUNT_HIT:    8,
+  PARTICLE_COUNT_EXPLODE:18,
+  PARTICLE_COUNT_HATCH:  30,
+  PARTICLE_LIFETIME:     0.8,
+};
+
+
+/* ───────────────────────────────────────────
+   SECTION 2: UTILITIES
+─────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+const lerp  = (a, b, t) => a + (b - a) * t;
+const rand  = (lo, hi) => lo + Math.random() * (hi - lo);
+const randInt = (lo, hi) => Math.floor(rand(lo, hi + 1));
+const dist  = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 3: MENU WIRING
+─────────────────────────────────────────── */
+$('btn-start').onclick    = () => { showScreen('game-screen'); startGame(); };
+$('btn-howto').onclick    = () => showScreen('howto-screen');
+$('btn-back').onclick     = () => showScreen('main-menu');
+$('btn-resume').onclick   = () => togglePause();
+$('btn-menu-from-pause').onclick = () => { isPaused = false; showScreen('main-menu'); };
+$('btn-retry').onclick    = () => { showScreen('game-screen'); startGame(); };
+$('btn-go-menu').onclick  = () => showScreen('main-menu');
+$('btn-victory-end').onclick = () => showScreen('main-menu');
+$('btn-endless').onclick  = () => { startEndless(); showScreen('game-screen'); };
+
+
+/* ───────────────────────────────────────────
+   SECTION 4: CANVAS SETUP
+─────────────────────────────────────────── */
+const canvas = $('game-canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, GROUND_Y;
+
+function resizeCanvas() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  GROUND_Y = H * CONFIG.GROUND_Y_RATIO;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+
+/* ───────────────────────────────────────────
+   SECTION 5: GAME STATE
+─────────────────────────────────────────── */
+let gameRunning  = false;
+let isPaused     = false;
+let isEndless    = false;
+let gameTime     = 0;     // total elapsed seconds (excluding pauses)
+let wave         = 1;
+let score        = 0;
+let diffMult     = 1;     // difficulty multiplier
+let lastDiffRamp = 0;
+let lastEndlessRamp = 0;
+let endgameOffered = false;
+let endgameOfferActive = false;
+
+// Player object
+let player = {};
+// Entity arrays
+let projectiles = [];
+let enemies     = [];
+let particles   = [];
+let eggs        = [];
+let babyDragons = [];
+// Spawn
+let spawnTimerL  = 0;
+let spawnTimerR  = 0;
+
+// Input state
+const keys    = {};
+let mouseX    = 0;
+let mouseY    = 0;
+let mouseDown = false;
+
+// Ability cooldowns and states
+let abilities = {};
+
+// Progression flags
+let eggsHatched = 0;
+let frenzyMode  = false;
+
+
+/* ───────────────────────────────────────────
+   SECTION 6: INPUT HANDLERS
+─────────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!gameRunning) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (isPaused) return;
+  if (e.code === 'Space') { e.preventDefault(); tryDash(); }
+  if (e.code === 'KeyQ')  tryAbilityQ();
+  if (e.code === 'KeyE')  tryAbilityE();
+  if (e.code === 'KeyR')  tryAbilityR();
+});
+document.addEventListener('keyup',  e => { keys[e.code] = false; });
+
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  mouseX = e.clientX - r.left;
+  mouseY = e.clientY - r.top;
+});
+canvas.addEventListener('mousedown', e => {
+  if (e.button === 0) mouseDown = true;
+});
+canvas.addEventListener('mouseup', e => {
+  if (e.button === 0) mouseDown = false;
+});
+
+
+/* ───────────────────────────────────────────
+   SECTION 7: GAME INITIALIZATION
+─────────────────────────────────────────── */
+function startGame() {
+  gameRunning  = true;
+  isPaused     = false;
+  isEndless    = false;
+  gameTime     = 0;
+  wave         = 1;
+  score        = 0;
+  diffMult     = 1;
+  lastDiffRamp = 0;
+  lastEndlessRamp = 0;
+  endgameOffered  = false;
+  endgameOfferActive = false;
+  eggsHatched  = 0;
+  frenzyMode   = false;
+
+  // Hide frenzy visuals
+  $('frenzy-overlay').classList.add('hidden');
+  $('frenzy-badge').classList.add('hidden');
+  $('power-mode-hud').classList.add('hidden');
+
+  // Reset day/night
+  nightProgress = 0;
+
+  // Clear arrays
+  projectiles = [];
+  enemies     = [];
+  particles   = [];
+  babyDragons = [];
+
+  // Setup eggs — positioned relative to current canvas size
+  const eggCenterX = W * 0.5;
+  eggs = [
+    { x: eggCenterX - W*0.08, y: GROUND_Y, hp: CONFIG.EGG_HP, maxHp: CONFIG.EGG_HP, hatched: false, destroyed: false, idx: 0 },
+    { x: eggCenterX,          y: GROUND_Y, hp: CONFIG.EGG_HP, maxHp: CONFIG.EGG_HP, hatched: false, destroyed: false, idx: 1 },
+    { x: eggCenterX + W*0.08, y: GROUND_Y, hp: CONFIG.EGG_HP, maxHp: CONFIG.EGG_HP, hatched: false, destroyed: false, idx: 2 },
+  ];
+  updateEggHUD();
+
+  // Player
+  player = {
+    x: W * 0.5, y: GROUND_Y,
+    vx: 0, vy: 0,
+    hp: CONFIG.PLAYER_HP,
+    maxHp: CONFIG.PLAYER_HP,
+    facing: 1,  // 1 = right, -1 = left
+    dashing: false, dashTimer: 0,
+    dashCooldown: 0,
+    invuln: 0,
+    fireTimer: 0,
+    flameActive: false, flameTimer: 0,
+  };
+  updatePlayerHUD();
+
+  // Abilities
+  abilities = {
+    q: { cooldown: 0, maxCd: CONFIG.SWOOP_COOLDOWN, unlocked: false, active: false, animTimer: 0 },
+    e: { cooldown: 0, maxCd: CONFIG.POWER_COOLDOWN, unlocked: false, active: false, activeTimer: 0 },
+    r: { cooldown: 0, maxCd: CONFIG.FLAME_COOLDOWN, unlocked: false, active: false, activeTimer: 0 },
+  };
+  updateAbilitySlots();
+
+  // Lock ability slots
+  ['slot-q','slot-e','slot-r'].forEach(id => {
+    $(id).classList.add('locked');
+    $(id).querySelector('.lock-overlay').style.display = '';
+  });
+
+  // Spawn timers
+  spawnTimerL = rand(1, 2);
+  spawnTimerR = rand(1.5, 2.5);
+
+  // Hide pause
+  $('pause-menu').classList.add('hidden');
+
+  if (!rafId) gameLoop(performance.now());
+}
+
+function startEndless() {
+  isEndless = true;
+  endgameOfferActive = false;
+  gameRunning = true;
+  isPaused = false;
+  $('pause-menu').classList.add('hidden');
+  if (!rafId) gameLoop(performance.now());
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 8: MAIN GAME LOOP
+─────────────────────────────────────────── */
+let rafId   = null;
+let lastTs  = 0;
+let nightProgress = 0; // 0=day, 1=night
+
+function gameLoop(ts) {
+  rafId = requestAnimationFrame(gameLoop);
+  const raw = ts - lastTs;
+  lastTs = ts;
+  if (!gameRunning) return;
+  if (isPaused) { drawScene(); return; }
+
+  const dt = Math.min(raw / 1000, 0.05); // delta-time, capped at 50ms
+  gameTime += dt;
+
+  update(dt);
+  drawScene();
+  updateHUD();
+}
+
+// Kick off the loop on page load (idle until game starts)
+rafId = requestAnimationFrame(gameLoop);
+lastTs = performance.now();
+
+
+/* ───────────────────────────────────────────
+   SECTION 9: UPDATE
+─────────────────────────────────────────── */
+function update(dt) {
+  updateDifficulty(dt);
+  updateProgression(dt);
+  updatePlayer(dt);
+  updateProjectiles(dt);
+  updateEnemies(dt);
+  updateParticles(dt);
+  updateAbilityTimers(dt);
+  updateSpawning(dt);
+  updateEnemyProjectiles(dt);
+  checkEndgame();
+}
+
+/* — 9a. Difficulty Ramp — */
+function updateDifficulty(dt) {
+  if (gameTime - lastDiffRamp > CONFIG.DIFFICULTY_RAMP_EVERY) {
+    diffMult += 0.15;
+    lastDiffRamp = gameTime;
+    wave = Math.floor(gameTime / CONFIG.DIFFICULTY_RAMP_EVERY) + 1;
+    spawnFloat(`Wave ${wave}!`, W/2, H/2 - 60, 'gold', true);
+  }
+  if (isEndless && gameTime - lastEndlessRamp > CONFIG.ENDLESS_RAMP_INTERVAL) {
+    diffMult += 0.3;
+    lastEndlessRamp = gameTime;
+    spawnFloat(`💀 Difficulty Surge!`, W/2, H/2 - 80, 'damage', true);
+  }
+}
+
+/* — 9b. Egg Progression — */
+function updateProgression(dt) {
+  for (let i = 0; i < CONFIG.EGG_HATCH_TIMES.length; i++) {
+    if (!eggs[i].destroyed && !eggs[i].hatched && gameTime >= CONFIG.EGG_HATCH_TIMES[i]) {
+      hatchEgg(i);
+    }
+  }
+  // Night transition triggers with frenzy
+  if (frenzyMode && nightProgress < 1) {
+    nightProgress = Math.min(1, nightProgress + dt * 0.3);
+  }
+}
+
+/* — 9c. Player Update — */
+function updatePlayer(dt) {
+  if (player.invuln > 0) player.invuln -= dt;
+  if (player.dashCooldown > 0) player.dashCooldown -= dt;
+
+  // Movement
+  if (!player.dashing) {
+    let vx = 0;
+    if (keys['KeyA'] || keys['ArrowLeft'])  vx = -CONFIG.PLAYER_SPEED;
+    if (keys['KeyD'] || keys['ArrowRight']) vx =  CONFIG.PLAYER_SPEED;
+    player.vx = vx;
+    if (vx !== 0) player.facing = Math.sign(vx);
+  }
+
+  // Dash
+  if (player.dashing) {
+    player.dashTimer -= dt;
+    if (player.dashTimer <= 0) player.dashing = false;
+  }
+
+  player.x = clamp(player.x + player.vx * dt, 30, W - 30);
+  player.y = GROUND_Y;
+
+  // Auto-fire on mouse hold
+  if (mouseDown && player.fireTimer <= 0) {
+    shootFireball();
+    player.fireTimer = CONFIG.FIREBALL_COOLDOWN;
+  }
+  if (player.fireTimer > 0) player.fireTimer -= dt;
+
+  // Flamethrower update
+  if (player.flameActive) {
+    player.flameTimer -= dt;
+    if (player.flameTimer <= 0) {
+      player.flameActive = false;
+      abilities.r.active = false;
+      abilities.r.cooldown = CONFIG.FLAME_COOLDOWN;
+    }
+    // Damage nearby enemies
+    applyFlameDamage(dt);
+  }
+}
+
+/* — 9d. Projectile Update — */
+function updateProjectiles(dt) {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0 || p.x < -50 || p.x > W + 50 || p.y < -50 || p.y > H + 50) {
+      projectiles.splice(i, 1);
+      continue;
+    }
+    // Collision with enemies
+    let hit = false;
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      const e = enemies[j];
+      if (dist(p, e) < p.radius + e.size * 0.5) {
+        const dmg = p.damage;
+        damageEnemy(j, dmg);
+        spawnHitParticles(p.x, p.y, p.isBlue ? '#4af' : '#ff6020');
+        p.pierceLeft--;
+        if (p.pierceLeft <= 0) { projectiles.splice(i, 1); hit = true; }
+        if (hit) break;
+      }
+    }
+  }
+}
+
+/* — 9e. Enemy Update — */
+function updateEnemies(dt) {
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+
+    // Find nearest target (egg or player)
+    let target = getNearestTarget(e);
+    if (!target) target = { x: W/2, y: GROUND_Y };
+
+    // Movement
+    const dx = target.x - e.x;
+    const dy = target.y - e.y;
+    const d  = Math.hypot(dx, dy);
+
+    if (e.type === 'flyer') {
+      // Flyers hover above ground
+      const targetY = GROUND_Y - 80 - Math.sin(gameTime * 1.5 + e.phase) * 30;
+      e.y = lerp(e.y, targetY, dt * 2);
+      if (d > e.size) {
+        e.x += (dx / d) * e.speed * dt;
+      }
+    } else if (e.type === 'ranged') {
+      // Ranged stops at distance and shoots
+      const stopDist = 280;
+      if (d > stopDist) {
+        e.x += (dx / d) * e.speed * dt;
+        e.y = GROUND_Y;
+      }
+      // Ranged attack
+      e.rangedTimer -= dt;
+      if (e.rangedTimer <= 0) {
+        spawnEnemyProjectile(e, target);
+        e.rangedTimer = rand(2, 3.5);
+      }
+    } else {
+      e.x += (dx / d) * e.speed * dt;
+      e.y = GROUND_Y;
+    }
+
+    // Facing
+    e.facing = dx > 0 ? 1 : -1;
+
+    // Attack range
+    if (d < e.size * 0.6 + 20) {
+      e.attackTimer -= dt;
+      if (e.attackTimer <= 0) {
+        // Attack target
+        if (target.isPlayer) {
+          damagePlayer(e.damage);
+        } else {
+          damageEgg(target.eggIdx, e.damage);
+        }
+        e.attackTimer = 0.8 + Math.random() * 0.4;
+      }
+    }
+
+    // Remove dead
+    if (e.hp <= 0) {
+      score += e.score;
+      spawnDeathParticles(e.x, e.y, e.color);
+      enemies.splice(i, 1);
+    }
+  }
+}
+
+/* — 9f. Particle Update — */
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x  += p.vx * dt;
+    p.y  += p.vy * dt;
+    p.vy += 300 * dt; // gravity
+    p.life -= dt;
+    p.alpha = p.life / p.maxLife;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+/* — 9g. Ability Timers — */
+function updateAbilityTimers(dt) {
+  // Q
+  if (abilities.q.cooldown > 0) abilities.q.cooldown -= dt;
+  if (abilities.q.animTimer > 0) {
+    abilities.q.animTimer -= dt;
+    if (abilities.q.animTimer <= 0) {
+      $('swoop-overlay').classList.add('hidden');
+    }
+  }
+
+  // E (Power Mode) — cooldown starts after active ends
+  if (abilities.e.active) {
+    abilities.e.activeTimer -= dt;
+    const fill = $('power-timer-fill');
+    if (fill) fill.style.width = (abilities.e.activeTimer / CONFIG.POWER_DURATION * 100) + '%';
+    if (abilities.e.activeTimer <= 0) {
+      abilities.e.active = false;
+      abilities.e.cooldown = CONFIG.POWER_COOLDOWN;
+      $('power-mode-hud').classList.add('hidden');
+    }
+  } else if (abilities.e.cooldown > 0) {
+    abilities.e.cooldown -= dt;
+  }
+
+  // R (Flamethrower)
+  if (abilities.r.cooldown > 0) abilities.r.cooldown -= dt;
+}
+
+/* — 9h. Spawning — */
+function updateSpawning(dt) {
+  const interval = Math.max(
+    CONFIG.SPAWN_INTERVAL_MIN,
+    CONFIG.SPAWN_INTERVAL_BASE / diffMult
+  );
+
+  spawnTimerL -= dt;
+  if (spawnTimerL <= 0) {
+    spawnEnemy('left');
+    spawnTimerL = interval * rand(0.8, 1.2);
+    // Occasionally spawn two
+    if (Math.random() < 0.25) { spawnEnemy('left'); spawnTimerL *= 0.5; }
+  }
+  spawnTimerR -= dt;
+  if (spawnTimerR <= 0) {
+    spawnEnemy('right');
+    spawnTimerR = interval * rand(0.8, 1.2);
+    if (Math.random() < 0.25) { spawnEnemy('right'); spawnTimerR *= 0.5; }
+  }
+}
+
+/* — 9i. Check Endgame — */
+function checkEndgame() {
+  // All eggs destroyed
+  if (eggs.every(e => e.destroyed)) {
+    endGame(false);
+    return;
+  }
+  // Victory offer (after 3rd egg hatches + 5 min)
+  if (!endgameOffered && eggsHatched >= 3 && gameTime >= CONFIG.ENDGAME_OFFER_TIME) {
+    endgameOffered = true;
+    endgameOfferActive = true;
+    offerEndgame();
+  }
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 10: HELPERS / COMBAT
+─────────────────────────────────────────── */
+function shootFireball() {
+  const dx = mouseX - player.x;
+  const dy = mouseY - player.y;
+  const d  = Math.hypot(dx, dy) || 1;
+  const isBlue = abilities.e.active || frenzyMode;
+  const spd    = isBlue ? CONFIG.BLUE_SPEED : CONFIG.FIREBALL_SPEED;
+  const dmg    = isBlue ? CONFIG.BLUE_DAMAGE : CONFIG.FIREBALL_DAMAGE;
+  const rad    = isBlue ? CONFIG.BLUE_RADIUS : CONFIG.FIREBALL_RADIUS;
+  const pierce = isBlue ? CONFIG.BLUE_PIERCE : 1;
+  projectiles.push({
+    x: player.x, y: player.y - 20,
+    vx: (dx/d) * spd, vy: (dy/d) * spd,
+    damage: dmg, radius: rad, isBlue,
+    pierceLeft: pierce,
+    life: 3.0,
+  });
+}
+
+function tryDash() {
+  if (player.dashing || player.dashCooldown > 0) return;
+  player.dashing   = true;
+  player.dashTimer  = CONFIG.DASH_DURATION;
+  player.dashCooldown = CONFIG.DASH_COOLDOWN;
+  player.invuln    = CONFIG.DASH_DURATION + 0.1;
+  const dir = player.facing;
+  player.vx = dir * CONFIG.DASH_SPEED;
+  spawnDashParticles();
+}
+
+function tryAbilityQ() {
+  if (!abilities.q.unlocked) return;
+  if (abilities.q.cooldown > 0) return;
+  abilities.q.cooldown  = CONFIG.SWOOP_COOLDOWN;
+  abilities.q.animTimer = CONFIG.SWOOP_ANIM_DURATION;
+  // Show swoop animation
+  const overlay = $('swoop-overlay');
+  overlay.classList.remove('hidden');
+  const sw = $('swoop-dragon');
+  sw.style.animation = 'none';
+  void sw.offsetWidth; // reflow
+  sw.style.animation = '';
+  // Damage all enemies
+  const dmg = frenzyMode ? CONFIG.SWOOP_BLUE_DAMAGE : CONFIG.SWOOP_DAMAGE;
+  setTimeout(() => {
+    enemies.forEach(e => damageEnemyDirect(e, dmg));
+    spawnFloat('Sky Swoop!', W/2, H/2 - 80, 'gold', true);
+  }, 800);
+  // audio placeholder: playSound('swoop');
+}
+
+function tryAbilityE() {
+  if (!abilities.e.unlocked) return;
+  if (frenzyMode) return; // replaced by passive in frenzy
+  if (abilities.e.active) return;
+  if (abilities.e.cooldown > 0) return;
+  abilities.e.active     = true;
+  abilities.e.activeTimer= CONFIG.POWER_DURATION;
+  $('power-mode-hud').classList.remove('hidden');
+  $('power-timer-fill').style.width = '100%';
+  spawnFloat('⚡ Power Mode!', player.x, player.y - 60, 'blue', true);
+  // audio placeholder: playSound('power_up');
+}
+
+function tryAbilityR() {
+  if (!abilities.r.unlocked) return;
+  if (abilities.r.active) return;
+  if (abilities.r.cooldown > 0) return;
+  abilities.r.active   = true;
+  player.flameActive   = true;
+  player.flameTimer    = CONFIG.FLAME_DURATION;
+  abilities.r.cooldown = 0;
+  spawnFloat('🌪️ Flamethrower!', player.x, player.y - 60, 'damage', true);
+  // audio placeholder: playSound('flame');
+}
+
+function applyFlameDamage(dt) {
+  const facing = player.facing;
+  enemies.forEach(e => {
+    const dx = (e.x - player.x) * facing;
+    if (dx > 0 && dx < CONFIG.FLAME_RANGE && Math.abs(e.y - player.y) < 80) {
+      damageEnemyDirect(e, CONFIG.FLAME_DAMAGE_PER_SEC * dt);
+    }
+  });
+}
+
+function spawnEnemy(side) {
+  const types = Object.keys(CONFIG.ENEMY_TYPES);
+  // Weighted type selection based on game time
+  let weights;
+  if (gameTime < 120)      weights = [5,2,0,1,2];
+  else if (gameTime < 300) weights = [4,3,1,2,2];
+  else if (gameTime < 600) weights = [3,3,2,2,2];
+  else                     weights = [2,3,3,3,3];
+
+  const totalW = weights.reduce((a,b)=>a+b,0);
+  let r = Math.random() * totalW;
+  let typeIdx = 0;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i];
+    if (r <= 0) { typeIdx = i; break; }
+  }
+  const tname = types[typeIdx];
+  const tbase = CONFIG.ENEMY_TYPES[tname];
+
+  const spawnX = side === 'left' ? -50 : W + 50;
+  const spawnY = tname === 'flyer' ? GROUND_Y - 100 : GROUND_Y;
+
+  enemies.push({
+    x: spawnX, y: spawnY,
+    type: tname,
+    hp: tbase.hp * diffMult,
+    maxHp: tbase.hp * diffMult,
+    damage: tbase.damage,
+    speed: tbase.speed * (1 + (diffMult - 1) * CONFIG.DIFFICULTY_SPEED_MULT),
+    size:  tbase.size,
+    score: tbase.score,
+    color: tbase.color,
+    emoji: tbase.emoji,
+    facing: side === 'left' ? 1 : -1,
+    attackTimer: 0.5 + Math.random(),
+    rangedTimer: rand(1, 2),
+    phase: Math.random() * Math.PI * 2,
+  });
+}
+
+function spawnEnemyProjectile(enemy, target) {
+  const dx = target.x - enemy.x;
+  const dy = target.y - enemy.y;
+  const d  = Math.hypot(dx, dy) || 1;
+  const spd = 220;
+  // Enemy projectiles are stored separately, simulated as "homing" slow bolts
+  projectiles.push({
+    x: enemy.x, y: enemy.y - 10,
+    vx: (dx/d) * spd, vy: (dy/d) * spd,
+    damage: enemy.damage,
+    radius: 8,
+    isEnemy: true, isBlue: false,
+    pierceLeft: 1,
+    life: 4.0,
+  });
+}
+
+function getNearestTarget(enemy) {
+  let nearest = null;
+  let nearestDist = Infinity;
+  // Check eggs
+  eggs.forEach((egg, i) => {
+    if (egg.hatched || egg.destroyed) return;
+    const d = dist(enemy, egg);
+    if (d < nearestDist) { nearestDist = d; nearest = { x: egg.x, y: egg.y, eggIdx: i, isPlayer: false }; }
+  });
+  // Check player
+  const dp = dist(enemy, player);
+  if (dp < nearestDist - 60) { nearest = { x: player.x, y: player.y, isPlayer: true }; }
+  return nearest;
+}
+
+function damagePlayer(amount) {
+  if (player.invuln > 0) return;
+  player.hp -= amount;
+  player.invuln = CONFIG.PLAYER_INVULN_AFTER_HIT;
+  spawnFloat(`-${Math.round(amount)}`, player.x + rand(-20,20), player.y - 40, 'damage');
+  screenShake();
+  updatePlayerHUD();
+  if (player.hp <= 0) { player.hp = 0; /* player death is survivable - just take damage */ }
+}
+
+function damageEgg(idx, amount) {
+  if (idx < 0 || idx >= eggs.length) return;
+  const egg = eggs[idx];
+  if (egg.hatched || egg.destroyed) return;
+  egg.hp -= amount;
+  spawnFloat(`-${Math.round(amount)}`, egg.x + rand(-15,15), egg.y - 40, 'damage');
+  if (egg.hp <= 0) {
+    egg.hp = 0;
+    egg.destroyed = true;
+    spawnDeathParticles(egg.x, egg.y, '#ff8020');
+    spawnFloat('💥 Egg Destroyed!', egg.x, egg.y - 70, 'damage', true);
+    updateEggHUD();
+  }
+}
+
+function damageEnemy(idx, amount) {
+  if (idx < 0 || idx >= enemies.length) return;
+  damageEnemyDirect(enemies[idx], amount);
+}
+function damageEnemyDirect(enemy, amount) {
+  enemy.hp -= amount;
+  spawnFloat(`${Math.round(amount)}`, enemy.x, enemy.y - enemy.size - 4, 'gold');
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 11: EGG HATCHING
+─────────────────────────────────────────── */
+function hatchEgg(idx) {
+  const egg = eggs[idx];
+  egg.hatched = true;
+  eggsHatched++;
+  updateEggHUD();
+
+  // Spawn baby dragon near player
+  babyDragons.push({
+    x: player.x + (idx % 2 === 0 ? -70 : 70) * (idx+1),
+    y: GROUND_Y,
+    phase: Math.random() * Math.PI * 2,
+    idx,
+  });
+
+  spawnHatchParticles(egg.x, egg.y);
+
+  let title = '';
+  let desc  = '';
+
+  if (idx === 0) {
+    abilities.q.unlocked = true;
+    unlockSlot('slot-q');
+    title = 'First Egg Hatched!';
+    desc  = 'Sky Swoop unlocked — press Q to summon the swoop!';
+  } else if (idx === 1) {
+    abilities.e.unlocked = true;
+    unlockSlot('slot-e');
+    title = 'Second Egg Hatched!';
+    desc  = 'Power Mode unlocked — press E for 10s of blue fireballs!';
+  } else if (idx === 2) {
+    abilities.r.unlocked = true;
+    unlockSlot('slot-r');
+    triggerFrenzy();
+    title = 'Final Egg Hatched!';
+    desc  = '🐉 TRUE DRAGON awakened! FRENZY MODE begins!';
+  }
+
+  showHatchNotify(title, desc);
+}
+
+function unlockSlot(slotId) {
+  const slot = $(slotId);
+  slot.classList.remove('locked');
+  slot.classList.add('unlocked');
+  const lock = slot.querySelector('.lock-overlay');
+  if (lock) lock.style.display = 'none';
+  setTimeout(() => slot.classList.remove('unlocked'), 500);
+}
+
+function triggerFrenzy() {
+  frenzyMode = true;
+  diffMult  *= 1.5;
+  // Ability E is now replaced by passive blue mode
+  abilities.e.active = true; // permanent in frenzy
+  $('power-mode-hud').classList.add('hidden'); // managed differently now
+
+  // Flash overlay
+  const fo = $('frenzy-overlay');
+  fo.classList.remove('hidden');
+  fo.classList.add('flash');
+  setTimeout(() => {
+    fo.classList.remove('flash');
+    fo.classList.add('hidden');
+  }, 3000);
+
+  $('frenzy-badge').classList.remove('hidden');
+  spawnFloat('⚡ FRENZY MODE AWAKENED ⚡', W/2, H/3, 'damage', true);
+  screenShake(true);
+}
+
+function showHatchNotify(title, desc) {
+  const el = $('hatch-notify');
+  $('hatch-title').textContent = title;
+  $('hatch-desc').textContent  = desc;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 4000);
+}
+
+function offerEndgame() {
+  // Pause game and show victory screen
+  gameRunning = false;
+  const stats = $('v-stats');
+  stats.innerHTML = `
+    <div>Survival Time: ${formatTime(gameTime)}</div>
+    <div>Waves Survived: ${wave}</div>
+    <div>Score: ${score}</div>
+  `;
+  showScreen('victory-screen');
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 12: PARTICLES
+─────────────────────────────────────────── */
+function spawnParticles(x, y, count, color, speed, gravity) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const spd   = rand(speed * 0.5, speed);
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - speed * 0.3,
+      color,
+      size:  rand(2, 5),
+      life:  rand(0.3, CONFIG.PARTICLE_LIFETIME),
+      maxLife: CONFIG.PARTICLE_LIFETIME,
+      alpha: 1,
+      gravity: gravity !== false,
+    });
+  }
+}
+
+function spawnHitParticles(x, y, color)   { spawnParticles(x, y, CONFIG.PARTICLE_COUNT_HIT,     color, 150, true); }
+function spawnDeathParticles(x, y, color) { spawnParticles(x, y, CONFIG.PARTICLE_COUNT_EXPLODE,  color, 220, true); }
+function spawnHatchParticles(x, y) {
+  spawnParticles(x, y, CONFIG.PARTICLE_COUNT_HATCH, '#ffd040', 280, true);
+  spawnParticles(x, y, 10, '#ffffff', 180, true);
+}
+function spawnDashParticles() {
+  for (let i = 0; i < 6; i++) {
+    particles.push({
+      x: player.x - player.facing * rand(0,20),
+      y: player.y - rand(0, 30),
+      vx: -player.facing * rand(30, 80),
+      vy: rand(-50, 20),
+      color: '#ffffff', size: rand(3,8),
+      life: 0.3, maxLife: 0.3, alpha: 0.7, gravity: true,
+    });
+  }
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 13: FLOATING TEXT
+─────────────────────────────────────────── */
+function spawnFloat(text, x, y, cls='gold', big=false) {
+  const el = document.createElement('div');
+  el.className = 'float-msg ' + cls + (big ? ' big' : '');
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+  el.style.transform = 'translate(-50%, -50%)';
+  $('float-messages').appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 14: SCREEN SHAKE
+─────────────────────────────────────────── */
+let shakeTimer = 0;
+function screenShake(heavy=false) {
+  canvas.classList.add('shaking');
+  setTimeout(() => canvas.classList.remove('shaking'), heavy ? 600 : 400);
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 15: ENEMY PROJECTILE COLLISION
+─────────────────────────────────────────── */
+function updateEnemyProjectiles(dt) {
+  // Enemy projectiles are mixed in projectiles[] with isEnemy:true
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    if (!p.isEnemy) continue;
+    // Check hit player
+    if (dist(p, { x: player.x, y: player.y - 20 }) < p.radius + 18) {
+      damagePlayer(p.damage);
+      spawnHitParticles(p.x, p.y, '#e06020');
+      projectiles.splice(i, 1);
+      continue;
+    }
+    // Check hit eggs
+    let hitEgg = false;
+    for (let j = 0; j < eggs.length; j++) {
+      const egg = eggs[j];
+      if (!egg.hatched && !egg.destroyed && dist(p, egg) < p.radius + 22) {
+        damageEgg(j, p.damage);
+        spawnHitParticles(p.x, p.y, '#ff8020');
+        projectiles.splice(i, 1);
+        hitEgg = true;
+        break;
+      }
+    }
+  }
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 16: END GAME
+─────────────────────────────────────────── */
+function endGame(victory) {
+  gameRunning = false;
+  if (victory) {
+    offerEndgame();
+    return;
+  }
+  // Defeat
+  const stats = $('go-stats');
+  stats.innerHTML = `
+    <div>Survival Time: ${formatTime(gameTime)}</div>
+    <div>Waves Survived: ${wave}</div>
+    <div>Eggs Lost: ${eggs.filter(e => e.destroyed).length} / 3</div>
+    <div>Score: ${score}</div>
+  `;
+  showScreen('gameover-screen');
+}
+
+function togglePause() {
+  if (!gameRunning && !isPaused) return;
+  isPaused = !isPaused;
+  $('pause-menu').classList.toggle('hidden', !isPaused);
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 17: HUD UPDATES
+─────────────────────────────────────────── */
+function updateHUD() {
+  // Timer
+  $('game-timer').textContent = formatTime(gameTime);
+  $('wave-num').textContent   = wave;
+  updatePlayerHUD();
+  updateEggHUD();
+  updateCooldownUI();
+}
+
+function updatePlayerHUD() {
+  const pct = Math.max(0, player.hp / player.maxHp * 100);
+  $('player-hp-bar').style.width   = pct + '%';
+  $('player-hp-text').textContent  = `${Math.max(0,Math.round(player.hp))} / ${player.maxHp}`;
+}
+
+function updateEggHUD() {
+  eggs.forEach((egg, i) => {
+    const ind  = document.querySelector(`.egg-indicator[data-egg="${i}"]`);
+    const fill = $(`egg-hp-${i}`);
+    if (!ind) return;
+    if (egg.destroyed) {
+      ind.classList.add('destroyed');
+      ind.classList.remove('hatched');
+      if (fill) fill.style.width = '0%';
+      // Update just the emoji span — keep bar
+      const emojiEl = ind.querySelector('.egg-emoji');
+      if (emojiEl) emojiEl.textContent = '💀';
+    } else if (egg.hatched) {
+      ind.classList.add('hatched');
+      ind.classList.remove('destroyed');
+      if (fill) fill.style.width = '100%';
+      const emojiEl = ind.querySelector('.egg-emoji');
+      if (emojiEl) emojiEl.textContent = '🐣';
+    } else {
+      ind.classList.remove('destroyed','hatched');
+      const pct = Math.max(0, egg.hp / egg.maxHp * 100);
+      if (fill) {
+        fill.style.width = pct + '%';
+        fill.style.background = pct > 50 ? 'linear-gradient(90deg,#ff8020,#ffd040)' :
+                                pct > 25 ? 'linear-gradient(90deg,#e04000,#ff8020)' :
+                                           'linear-gradient(90deg,#cc0000,#ff4000)';
+      }
+    }
+  });
+}
+
+function updateAbilitySlots() {
+  // Called once at start; ability states updated via cooldown UI
+}
+
+function updateCooldownUI() {
+  // Q
+  if (abilities.q.unlocked) {
+    const pct = abilities.q.cooldown > 0 ? (abilities.q.cooldown / abilities.q.maxCd * 100) : 0;
+    $('cd-q').style.setProperty('--pct', pct + '%');
+  }
+  // E
+  if (abilities.e.unlocked && !frenzyMode) {
+    const cd   = abilities.e.cooldown;
+    const maxCd= CONFIG.POWER_COOLDOWN;
+    const pct  = cd > 0 ? (cd / maxCd * 100) : 0;
+    $('cd-e').style.setProperty('--pct', pct + '%');
+  }
+  // R
+  if (abilities.r.unlocked) {
+    const pct = abilities.r.cooldown > 0 ? (abilities.r.cooldown / CONFIG.FLAME_COOLDOWN * 100) : 0;
+    $('cd-r').style.setProperty('--pct', pct + '%');
+  }
+}
+
+
+/* ───────────────────────────────────────────
+   SECTION 18: DRAW SCENE
+─────────────────────────────────────────── */
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  drawBackground();
+  drawGround();
+  drawEggs();
+  drawBabyDragons();
+  drawEnemies();
+  drawProjectiles();
+  drawPlayer();
+  drawParticles();
+  drawFlamethrower();
+  if (isEndless) drawEndlessUI();
+}
+
+/* ─ Background ─ */
+function drawBackground() {
+  // Interpolate day/night
+  const dayColor   = [26, 58, 110];
+  const nightColor = [4, 2, 16];
+  const midColor   = [15, 10, 40];
+  const t = nightProgress;
+
+  const sky1 = lerpColor(dayColor, nightColor, t);
+  const sky2 = lerpColor([42,24,72], [8,4,24], t);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, `rgb(${sky1[0]},${sky1[1]},${sky1[2]})`);
+  grad.addColorStop(0.6, `rgb(${sky2[0]},${sky2[1]},${sky2[2]})`);
+  grad.addColorStop(1, '#0a0608');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Stars (visible at night)
+  if (nightProgress > 0.2) {
+    const starAlpha = (nightProgress - 0.2) / 0.8;
+    ctx.save();
+    ctx.globalAlpha = starAlpha * 0.8;
+    drawStars();
+    ctx.restore();
+  }
+
+  // Sun/Moon
+  if (nightProgress < 0.7) {
+    // Sun
+    const sunAlpha = 1 - nightProgress / 0.7;
+    ctx.save();
+    ctx.globalAlpha = sunAlpha;
+    ctx.shadowBlur = 40; ctx.shadowColor = '#ffd080';
+    ctx.beginPath();
+    ctx.arc(W * 0.8, H * 0.15, 30, 0, Math.PI*2);
+    ctx.fillStyle = '#ffe080';
+    ctx.fill();
+    ctx.restore();
+  } else {
+    // Moon
+    const moonAlpha = (nightProgress - 0.7) / 0.3;
+    ctx.save();
+    ctx.globalAlpha = moonAlpha;
+    ctx.shadowBlur = 25; ctx.shadowColor = '#8080ff';
+    ctx.beginPath();
+    ctx.arc(W * 0.8, H * 0.12, 24, 0, Math.PI*2);
+    ctx.fillStyle = '#d0d0ff';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Mountains (parallax — slow)
+  drawMountains();
+}
+
+let starPositions = null;
+function drawStars() {
+  if (!starPositions) {
+    starPositions = [];
+    for (let i = 0; i < 80; i++) {
+      starPositions.push({ x: Math.random(), y: Math.random() * 0.65, r: Math.random() * 1.5 + 0.5 });
+    }
+  }
+  starPositions.forEach(s => {
+    ctx.beginPath();
+    ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI*2);
+    ctx.fillStyle = 'white';
+    ctx.fill();
+  });
+}
+
+function drawMountains() {
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  // Far mountains
+  ctx.fillStyle = nightProgress > 0.5 ? '#08041a' : '#1a0e36';
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y);
+  const pts = [[0.05,0.18],[0.18,0.05],[0.3,0.2],[0.45,0.08],[0.6,0.22],[0.75,0.06],[0.88,0.2],[1,0.1],[1,1],[0,1]];
+  pts.forEach(([rx, ry]) => ctx.lineTo(rx * W, GROUND_Y - (GROUND_Y * 0.35) + ry * (GROUND_Y * 0.35)));
+  ctx.closePath();
+  ctx.fill();
+  // Near mountains
+  ctx.globalAlpha = 0.7;
+  ctx.fillStyle = nightProgress > 0.5 ? '#04020e' : '#12082a';
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y);
+  const pts2 = [[0,0.3],[0.1,0.12],[0.22,0.28],[0.35,0.15],[0.5,0.30],[0.65,0.14],[0.78,0.28],[0.9,0.18],[1,0.32],[1,1],[0,1]];
+  pts2.forEach(([rx,ry]) => ctx.lineTo(rx*W, GROUND_Y - (GROUND_Y*0.2) + ry*(GROUND_Y*0.2)));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ─ Ground ─ */
+function drawGround() {
+  const g1 = nightProgress > 0.5 ? '#0d0808' : '#2a1a0e';
+  const g2 = nightProgress > 0.5 ? '#040208' : '#180e06';
+  const grad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+  grad.addColorStop(0, g1);
+  grad.addColorStop(1, g2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+  // Ground line glow
+  ctx.strokeStyle = nightProgress > 0.5 ? 'rgba(100,50,200,0.3)' : 'rgba(200,120,40,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y);
+  ctx.stroke();
+}
+
+/* ─ Eggs ─ */
+function drawEggs() {
+  eggs.forEach(egg => {
+    if (egg.destroyed) return;
+    const y = egg.y;
+    ctx.save();
+    // Glow
+    if (!egg.hatched) {
+      ctx.shadowBlur  = 15 + Math.sin(gameTime * 2 + egg.idx) * 5;
+      ctx.shadowColor = '#ff8020';
+    } else {
+      ctx.shadowBlur  = 20;
+      ctx.shadowColor = '#ffd040';
+    }
+    // Draw egg shape
+    ctx.font = egg.hatched ? '32px serif' : '28px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(egg.hatched ? '🐣' : '🥚', egg.x, y);
+
+    // HP bar
+    if (!egg.hatched) {
+      const bw = 40, bh = 5;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(egg.x - bw/2, y + 4, bw, bh);
+      const pct = egg.hp / egg.maxHp;
+      ctx.fillStyle = pct > 0.5 ? '#4ddc4d' : pct > 0.25 ? '#e0a020' : '#e03030';
+      ctx.fillRect(egg.x - bw/2, y + 4, bw * pct, bh);
+    }
+    ctx.restore();
+  });
+}
+
+/* ─ Baby Dragons ─ */
+function drawBabyDragons() {
+  babyDragons.forEach(b => {
+    const bobY = Math.sin(gameTime * 2 + b.phase) * 5;
+    ctx.save();
+    ctx.font = '22px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.shadowBlur = 10; ctx.shadowColor = '#ffd040';
+    ctx.fillText('🐉', b.x, b.y + bobY);
+    ctx.restore();
+  });
+}
+
+/* ─ Enemies ─ */
+function drawEnemies() {
+  enemies.forEach(e => {
+    ctx.save();
+    // Draw shadow
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(e.x, GROUND_Y + 4, e.size * 0.6, 6, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Glow for frenzy
+    if (frenzyMode) { ctx.shadowBlur = 8; ctx.shadowColor = '#ff2000'; }
+
+    // Emoji
+    ctx.font = `${e.size}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    if (e.facing < 0) {
+      ctx.scale(-1, 1);
+      ctx.fillText(e.emoji, -e.x, e.y);
+    } else {
+      ctx.fillText(e.emoji, e.x, e.y);
+    }
+
+    // HP bar
+    ctx.shadowBlur = 0;
+    const bw = e.size, bh = 4;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(e.x - bw/2, e.y - e.size - 10, bw, bh);
+    const pct = e.hp / e.maxHp;
+    ctx.fillStyle = pct > 0.5 ? '#3ddc3d' : pct > 0.25 ? '#e0a020' : '#e03030';
+    ctx.fillRect(e.x - bw/2, e.y - e.size - 10, bw * pct, bh);
+
+    ctx.restore();
+  });
+}
+
+/* ─ Projectiles ─ */
+function drawProjectiles() {
+
+  projectiles.forEach(p => {
+    ctx.save();
+    if (p.isEnemy) {
+      // Enemy projectile
+      ctx.shadowBlur = 8; ctx.shadowColor = '#a04000';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+      ctx.fillStyle = '#e06020';
+      ctx.fill();
+    } else if (p.isBlue) {
+      // Blue fireball
+      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2);
+      grd.addColorStop(0, '#ffffff');
+      grd.addColorStop(0.3, '#80eeff');
+      grd.addColorStop(1, 'rgba(0,160,255,0)');
+      ctx.shadowBlur = 20; ctx.shadowColor = '#00aaff';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius * 1.4, 0, Math.PI*2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    } else {
+      // Red fireball
+      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2);
+      grd.addColorStop(0, '#ffffff');
+      grd.addColorStop(0.3, '#ffaa40');
+      grd.addColorStop(1, 'rgba(255,80,0,0)');
+      ctx.shadowBlur = 14; ctx.shadowColor = '#ff4400';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius * 1.2, 0, Math.PI*2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+
+/* ─ Player ─ */
+function drawPlayer() {
+  const x = player.x;
+  const y = player.y;
+  const bob = Math.sin(gameTime * 3) * 3;
+  const invulnFlicker = player.invuln > 0 && Math.floor(gameTime * 10) % 2 === 0;
+
+  ctx.save();
+  if (invulnFlicker) ctx.globalAlpha = 0.4;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(x, GROUND_Y + 5, 28, 8, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Glow
+  if (frenzyMode) {
+    ctx.shadowBlur = 30; ctx.shadowColor = '#4af';
+  } else if (abilities.e.active && !frenzyMode) {
+    ctx.shadowBlur = 20; ctx.shadowColor = '#0af';
+  } else {
+    ctx.shadowBlur = 15; ctx.shadowColor = '#ff6020';
+  }
+
+  ctx.font = '44px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+
+  if (player.facing < 0) {
+    ctx.scale(-1, 1);
+    ctx.fillText('🐲', -x, y + bob);
+  } else {
+    ctx.fillText('🐲', x, y + bob);
+  }
+
+  // Dash effect
+  if (player.dashing) {
+    ctx.shadowBlur = 30; ctx.shadowColor = '#ffffff';
+    ctx.globalAlpha = 0.4;
+    ctx.font = '44px serif';
+    if (player.facing < 0) {
+      ctx.fillText('🐲', -(x - player.facing * 25), y + bob);
+    } else {
+      ctx.fillText('🐲', x - player.facing * 25, y + bob);
+    }
+  }
+  ctx.restore();
+
+  // Aim line (subtle)
+  const dx = mouseX - x;
+  const dy = mouseY - y;
+  const dlen = Math.hypot(dx, dy);
+  if (dlen > 20) {
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.strokeStyle = frenzyMode ? '#4af' : '#ff8040';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x, y - 22);
+    ctx.lineTo(x + (dx/dlen)*50, y - 22 + (dy/dlen)*50);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ─ Particles ─ */
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.shadowBlur = 6; ctx.shadowColor = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+/* ─ Flamethrower ─ */
+function drawFlamethrower() {
+  if (!player.flameActive) return;
+  const fx = player.x;
+  const fy = player.y - 20;
+  const endX = fx + player.facing * CONFIG.FLAME_RANGE;
+
+  ctx.save();
+  for (let i = 0; i < 12; i++) {
+    const t = i / 12;
+    const cx = lerp(fx, endX, t) + rand(-20, 20) * t;
+    const cy = fy + rand(-30, 20) * t;
+    const r  = lerp(4, 22, t) * (0.7 + Math.sin(gameTime * 20 + i) * 0.3);
+    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grd.addColorStop(0, 'rgba(255,255,100,0.9)');
+    grd.addColorStop(0.4, 'rgba(255,120,20,0.7)');
+    grd.addColorStop(1,   'rgba(255,60,0,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = grd;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ─ Endless UI ─ */
+function drawEndlessUI() {
+  ctx.save();
+  ctx.font = '12px Cinzel, serif';
+  ctx.fillStyle = 'rgba(255,80,0,0.7)';
+  ctx.textAlign = 'right';
+  ctx.fillText(`Endless Multiplier: ×${diffMult.toFixed(2)}`, W - 16, 88);
+  ctx.restore();
+}
+
+/* ─ Color lerp ─ */
+function lerpColor(a, b, t) {
+  return [
+    Math.round(lerp(a[0], b[0], t)),
+    Math.round(lerp(a[1], b[1], t)),
+    Math.round(lerp(a[2], b[2], t)),
+  ];
+}
+
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURE NOTES (in comments)
+═══════════════════════════════════════════
+
+   ARCHITECTURE:
+   - Game loop with delta-time (requestAnimationFrame)
+   - Single CONFIG object for all balancing values
+   - Entity arrays: projectiles[], enemies[], particles[], eggs[], babyDragons[]
+   - Player is a plain object; enemies/projectiles are plain objects in arrays
+   - Abilities are tracked in the 'abilities' object with cooldown/active state
+   - Draw passes: background → ground → eggs → baby dragons → enemies →
+     projectiles → player → particles → fx overlays
+   - HUD is HTML overlay, updated every frame via updateHUD()
+   - Progression: eggsHatched counter + CONFIG.EGG_HATCH_TIMES triggers hatchEgg()
+   - Frenzy mode sets nightProgress to 1 (sky darkens) and diffMult *= 1.5
+
+   FUTURE IMPROVEMENTS:
+   - Web Audio API for sound effects and music
+   - Save high scores to localStorage
+   - More enemy attack patterns (charge, teleport, split)
+   - Boss enemies every 5 waves
+   - Upgrade shop between waves
+   - Mobile touch controls
+   - Achievement system
+   - Animated sprite sheets instead of emoji
+   - Camera pan/zoom during swoop ability
+   - Ally dragon AI for baby dragons (auto-attack)
+
+═══════════════════════════════════════════ */
+
+</script>
+</body>
+</html>
